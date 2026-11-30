@@ -67,8 +67,9 @@ jobs:
           EOF
           fi
 
-      - name: Prepare assets and generate Omnexa app icon from screenshot
+      - name: Install Pillow and generate Omnexa app icon from screenshot
         run: |
+          sudo apt-get update -y && sudo apt-get install -y python3-pil
           python3 - <<'EOF'
           import os
           import shutil
