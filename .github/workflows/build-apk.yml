@@ -1,0 +1,112 @@
+name: Build Omnexa Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          build-tools: "34.0.0"
+
+      - name: Prepare assets and generate Omnexa app icon from screenshot
+        run: |
+          python3 - <<'EOF'
+          import os
+          from PIL import Image
+
+          src_candidates = ["1000662702.jpg", "icon.jpg", "icon.png"]
+          src_path = next((p for p in src_candidates if os.path.exists(p)), None)
+          if not src_path:
+              raise SystemExit("No se encontro la imagen fuente del icono (1000662702.jpg).")
+
+          img = Image.open(src_path).convert("RGB")
+          w, h = img.size
+
+          # Recorta el area central del logo evitando barras superior e inferior del visor
+          left = int(w * 0.12)
+          top = int(h * 0.25)
+          right = int(w * 0.88)
+          bottom = int(h * 0.72)
+          cropped = img.crop((left, top, right, bottom))
+
+          # Hace lienzo cuadrado centrado
+          side = max(cropped.width, cropped.height)
+          square = Image.new("RGB", (side, side), (5, 8, 17))
+          square.paste(cropped, ((side - cropped.width) // 2, (side - cropped.height) // 2))
+
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, px in sizes.items():
+              out_dir = os.path.join("app/src/main/res", folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = square.resize((px, px), Image.Resampling.LANCZOS)
+              resized.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
+              resized.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
+
+          os.makedirs("app/src/main/assets", exist_ok=True)
+          if not os.path.exists("app/src/main/assets/index.html") and os.path.exists("omnexa.html"):
+              import shutil
+              shutil.copy("omnexa.html", "app/src/main/assets/index.html")
+
+          print("Iconos generados correctamente en app/src/main/res/mipmap-*")
+          EOF
+
+      - name: Pre-download lightweight models (optional URLs via env/vars)
+        env:
+          STT_MODEL_URL: ${{ vars.OMNEXA_STT_MODEL_URL }}
+          TTS_MODEL_URL: ${{ vars.OMNEXA_TTS_MODEL_URL }}
+        run: |
+          mkdir -p app/src/main/assets/models/stt app/src/main/assets/models/tts
+          if [ -n "$STT_MODEL_URL" ]; then
+            curl -fL --retry 3 --connect-timeout 20 "$STT_MODEL_URL" -o /tmp/stt_pkg.tar.gz
+            tar -xzf /tmp/stt_pkg.tar.gz -C app/src/main/assets/models/stt
+            rm -f /tmp/stt_pkg.tar.gz
+          fi
+          if [ -n "$TTS_MODEL_URL" ]; then
+            curl -fL --retry 3 --connect-timeout 20 "$TTS_MODEL_URL" -o /tmp/tts_pkg.tar.gz
+            tar -xzf /tmp/tts_pkg.tar.gz -C app/src/main/assets/models/tts
+            rm -f /tmp/tts_pkg.tar.gz
+          fi
+
+          TOTAL_KB=$(du -sk app/src/main/assets | cut -f1)
+          echo "Peso actual de app/src/main/assets: ${TOTAL_KB} KB"
+          if [ "$TOTAL_KB" -gt 430000 ]; then
+            echo "ERROR: El tamano de assets supera el margen seguro bajo 500MB."
+            exit 1
+          fi
+
+      - name: Generate Gradle Wrapper if missing and build Debug APK
+        run: |
+          if [ ! -f "./gradlew" ]; then
+            gradle wrapper --gradle-version 8.4 --distribution-type bin
+          fi
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: omnexa-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
