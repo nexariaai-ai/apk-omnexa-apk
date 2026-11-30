@@ -1,3 +1,72 @@
+name: Build Omnexa Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Ensure Android SDK packages (API 34 + Build-Tools 34.0.0)
+        run: |
+          SDKMANAGER=""
+          for candidate in \
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" \
+            "$ANDROID_HOME/tools/bin/sdkmanager"
+          do
+            if [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$SDKMANAGER" ]; then
+            mkdir -p /tmp/cmdline-tools
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-12266719_latest.zip -o /tmp/cmdtools.zip
+            unzip -q /tmp/cmdtools.zip -d /tmp/cmdline-tools
+            mkdir -p "$ANDROID_HOME/cmdline-tools/latest"
+            mv /tmp/cmdline-tools/cmdline-tools/* "$ANDROID_HOME/cmdline-tools/latest/"
+            rm -rf /tmp/cmdline-tools /tmp/cmdtools.zip
+            SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          fi
+
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Prepare Gradle files if missing
+        run: |
+          if [ ! -f "settings.gradle" ]; then
+            cat <<'EOF' > settings.gradle
+          rootProject.name = "OMNEXA"
+          include ':app'
+          EOF
+          fi
+
+          if [ ! -f "gradle.properties" ]; then
+            cat <<'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=false
+          EOF
+          fi
+
       - name: Install Pillow and generate Omnexa app icon from screenshot
         run: |
           sudo apt-get update -y && sudo apt-get install -y python3-pil
@@ -53,3 +122,41 @@
 
           print("Iconos y assets preparados correctamente.")
           EOF
+
+      - name: Pre-download lightweight models (optional URLs via vars)
+        env:
+          STT_MODEL_URL: ${{ vars.OMNEXA_STT_MODEL_URL }}
+          TTS_MODEL_URL: ${{ vars.OMNEXA_TTS_MODEL_URL }}
+        run: |
+          mkdir -p app/src/main/assets/models/stt app/src/main/assets/models/tts
+          if [ -n "$STT_MODEL_URL" ]; then
+            curl -fL --retry 3 --connect-timeout 20 "$STT_MODEL_URL" -o /tmp/stt_pkg.tar.gz
+            tar -xzf /tmp/stt_pkg.tar.gz -C app/src/main/assets/models/stt
+            rm -f /tmp/stt_pkg.tar.gz
+          fi
+          if [ -n "$TTS_MODEL_URL" ]; then
+            curl -fL --retry 3 --connect-timeout 20 "$TTS_MODEL_URL" -o /tmp/tts_pkg.tar.gz
+            tar -xzf /tmp/tts_pkg.tar.gz -C app/src/main/assets/models/tts
+            rm -f /tmp/tts_pkg.tar.gz
+          fi
+
+          TOTAL_KB=$(du -sk app/src/main/assets | cut -f1)
+          echo "Peso actual de app/src/main/assets: ${TOTAL_KB} KB"
+          if [ "$TOTAL_KB" -gt 430000 ]; then
+            echo "ERROR: El tamano de assets supera el margen seguro bajo 500MB."
+            exit 1
+          fi
+
+      - name: Generate Gradle Wrapper if missing and build Debug APK
+        run: |
+          if [ ! -f "./gradlew" ]; then
+            gradle wrapper --gradle-version 8.4 --distribution-type bin
+          fi
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: omnexa-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
