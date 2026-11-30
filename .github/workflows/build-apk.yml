@@ -9,6 +9,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,16 +23,55 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          api-level: 34
-          build-tools: "34.0.0"
+      - name: Ensure Android SDK packages (API 34 + Build-Tools 34.0.0)
+        run: |
+          SDKMANAGER=""
+          for candidate in \
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" \
+            "$ANDROID_HOME/tools/bin/sdkmanager"
+          do
+            if [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$SDKMANAGER" ]; then
+            mkdir -p /tmp/cmdline-tools
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-12266719_latest.zip -o /tmp/cmdtools.zip
+            unzip -q /tmp/cmdtools.zip -d /tmp/cmdline-tools
+            mkdir -p "$ANDROID_HOME/cmdline-tools/latest"
+            mv /tmp/cmdline-tools/cmdline-tools/* "$ANDROID_HOME/cmdline-tools/latest/"
+            rm -rf /tmp/cmdline-tools /tmp/cmdtools.zip
+            SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          fi
+
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Prepare Gradle files if missing
+        run: |
+          if [ ! -f "settings.gradle" ]; then
+            cat <<'EOF' > settings.gradle
+          rootProject.name = "OMNEXA"
+          include ':app'
+          EOF
+          fi
+
+          if [ ! -f "gradle.properties" ]; then
+            cat <<'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=false
+          EOF
+          fi
 
       - name: Prepare assets and generate Omnexa app icon from screenshot
         run: |
           python3 - <<'EOF'
           import os
+          import shutil
           from PIL import Image
 
           src_candidates = ["1000662702.jpg", "icon.jpg", "icon.png"]
@@ -39,14 +82,12 @@ jobs:
           img = Image.open(src_path).convert("RGB")
           w, h = img.size
 
-          # Recorta el area central del logo evitando barras superior e inferior del visor
           left = int(w * 0.12)
           top = int(h * 0.25)
           right = int(w * 0.88)
           bottom = int(h * 0.72)
           cropped = img.crop((left, top, right, bottom))
 
-          # Hace lienzo cuadrado centrado
           side = max(cropped.width, cropped.height)
           square = Image.new("RGB", (side, side), (5, 8, 17))
           square.paste(cropped, ((side - cropped.width) // 2, (side - cropped.height) // 2))
@@ -66,14 +107,17 @@ jobs:
               resized.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
 
           os.makedirs("app/src/main/assets", exist_ok=True)
-          if not os.path.exists("app/src/main/assets/index.html") and os.path.exists("omnexa.html"):
-              import shutil
-              shutil.copy("omnexa.html", "app/src/main/assets/index.html")
+          if not os.path.exists("app/src/main/assets/index.html"):
+              if os.path.exists("omnexa.html"):
+                  shutil.copy("omnexa.html", "app/src/main/assets/index.html")
+              else:
+                  with open("app/src/main/assets/index.html", "w", encoding="utf-8") as f:
+                      f.write("<!DOCTYPE html><html><body style='background:#070b14;color:#e7eefb;font-family:sans-serif;'><h2>OMNEXA</h2><p>Coloca tu index.html en app/src/main/assets/index.html</p></body></html>")
 
-          print("Iconos generados correctamente en app/src/main/res/mipmap-*")
+          print("Iconos y assets preparados correctamente.")
           EOF
 
-      - name: Pre-download lightweight models (optional URLs via env/vars)
+      - name: Pre-download lightweight models (optional URLs via vars)
         env:
           STT_MODEL_URL: ${{ vars.OMNEXA_STT_MODEL_URL }}
           TTS_MODEL_URL: ${{ vars.OMNEXA_TTS_MODEL_URL }}
