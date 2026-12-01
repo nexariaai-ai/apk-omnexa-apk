@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>OMNEXA · NEXARIA</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: #0d1424;
+      --bg-card: #121b2e;
+      --bg-input: #0a101d;
+      --border: #1e2c47;
+      --text: #e7eefb;
+      --text-muted: #8ea0c0;
+      --accent: #22d3ee;
+      --accent-fg: #04131c;
+      --danger: #f87171;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-size: 15px;
+      --line-height: 1.55;
+      --radius: 14px;
+    }
+
+    body[data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --bg-card: #edf2f9;
+      --bg-input: #ffffff;
+      --border: #d3deee;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent-fg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-family);
+      font-size: var(--font-size);
+      line-height: var(--line-height);
+      overflow: hidden;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Intro fluida de 5.0 segundos con la imagen de Omnexa */
+    .intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: radial-gradient(circle at center, #0e172c 0%, #03050a 78%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .intro-splash.hidden { display: none; }
+
+    .intro-logo-box {
+      width: 176px;
+      height: 176px;
+      border-radius: 34px;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 36px rgba(34, 211, 238, 0.28);
+      background: #050811;
+      will-change: transform, filter, opacity;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: translate3d(0, 0, 0) scale(0.35);
+      opacity: 0;
+      filter: blur(5.5px) brightness(0.75) contrast(0.92);
+      animation: omnexaIntro5s 5.0s linear forwards;
+    }
+
+    .intro-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    @keyframes omnexaIntro5s {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) scale(0.35);
+        filter: blur(5.5px) brightness(0.75) contrast(0.92);
+      }
+      18% {
+        opacity: 0.88;
+        transform: translate3d(0, 0, 0) scale(0.64);
+        filter: blur(2.2px) brightness(0.96) contrast(1.0);
+      }
+      45% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1.06);
+        filter: blur(0px) brightness(1.08) contrast(1.12);
+      }
+      62% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1.34);
+        filter: blur(0px) brightness(1.06) contrast(1.1);
+      }
+      82% {
+        opacity: 0.72;
+        transform: translate3d(0, 0, 0) scale(1.78);
+        filter: blur(2.8px) brightness(1.15) contrast(0.95);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) scale(2.35);
+        filter: blur(6.5px) brightness(1.25) contrast(0.85);
+      }
+    }
+
+    /* Onboarding */
+    .onboarding {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at 50% 20%, rgba(34, 211, 238, 0.12), transparent 55%), var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .onboarding.hidden { display: none; }
+
+    .onb-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .onb-steps {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .onb-dot {
+      height: 5px;
+      width: 34px;
+      border-radius: 99px;
+      background: var(--border);
+      transition: background 0.2s;
+    }
+    .onb-dot.active { background: var(--accent); }
+
+    .logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+    .logo-orb {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.25);
+      background: var(--bg-card);
+    }
+    .logo-orb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .onb-title { font-size: 24px; font-weight: 800; letter-spacing: 2px; }
+    .onb-sub { font-size: 13px; color: var(--text-muted); }
+
+    .lang-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .lang-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 12px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .lang-card.selected {
+      border-color: var(--accent);
+      background: rgba(34, 211, 238, 0.08);
+    }
+
+    .onb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .onb-nav {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    /* App Layout */
+    .app-shell {
+      display: flex;
+      height: 100%;
+      width: 100%;
+      position: relative;
+    }
+
+    .sidebar {
+      width: 290px;
+      max-width: 84vw;
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 30;
+      transition: transform 0.22s ease;
+    }
+
+    @media (max-width: 820px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-102%);
+      }
+      .sidebar.open { transform: translateX(0); }
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 25;
+    }
+    .sidebar-backdrop.open { display: block; }
+
+    .sb-top {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sb-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sb-brand-name {
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      font-size: 16px;
+    }
+
+    .search-box {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chat-item {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .chat-item:hover { background: var(--bg-card); }
+    .chat-item.active {
+      background: var(--bg-card);
+      border-color: var(--accent);
+    }
+    .chat-item-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .chat-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-item-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .chat-item-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .sb-bottom {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Main Panel */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    header.topbar {
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .menu-toggle {
+      display: none;
+    }
+    @media (max-width: 820px) {
+      .menu-toggle { display: inline-flex; }
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .conn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+    .conn-dot.online { background: var(--ok); }
+    .conn-dot.offline { background: var(--danger); }
+
+    /* Buttons */
+    .btn {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+    .btn-danger {
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--danger);
+    }
+    .btn-icon {
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .btn-full { width: 100%; }
+
+    /* Chat Messages */
+    #messages-container {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 18px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+    }
+    .empty-state h2 { color: var(--text); font-size: 18px; }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 88%;
+      gap: 5px;
+    }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
+
+    .msg-bubble {
+      padding: 12px 15px;
+      border-radius: var(--radius);
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+    .msg-row.user .msg-bubble {
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-weight: 500;
+    }
+    .msg-row.assistant .msg-bubble {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .msg-row.error .msg-bubble {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .msg-bubble p { margin-bottom: 8px; }
+    .msg-bubble p:last-child { margin-bottom: 0; }
+    .msg-bubble ul, .msg-bubble ol { padding-left: 20px; margin-bottom: 8px; }
+    .msg-bubble pre {
+      background: #050811;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin: 8px 0;
+      overflow-x: auto;
+      position: relative;
+      font-size: 13px;
+    }
+    .msg-bubble code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+    }
+    .code-copy-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .msg-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Voice Review Banner */
+    .voice-panel {
+      background: var(--bg-elev);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .voice-panel.open { display: flex; }
+    .voice-status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .rec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--danger);
+      font-weight: 700;
+    }
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+    .voice-summary-chip {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+    .voice-review-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Composer */
+    .composer-wrap {
+      background: var(--bg-elev);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      flex-shrink: 0;
+    }
+    .composer-form {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    textarea#prompt-input {
+      flex: 1;
+      min-height: 44px;
+      max-height: 130px;
+      resize: none;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: inherit;
+      line-height: 1.4;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      z-index: 45;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--bg-card);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tab-pane { display: none; flex-direction: column; gap: 14px; }
+    .tab-pane.active { display: flex; }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-group label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    select, input[type="range"] {
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .swatches {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      cursor: pointer;
+    }
+    .swatch.active { border-color: #ffffff; transform: scale(1.1); }
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .notice-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-input);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- INTRO FLUIDA DE 5.0 SEGUNDOS CON LA IMAGEN DE OMNEXA -->
+  <div id="intro-splash" class="intro-splash" aria-hidden="true">
+    <div class="intro-logo-box">
+      <img class="omnexa-photo" src="../mipmap-xxxhdpi/ic_launcher.png" alt="OMNEXA" />
+    </div>
+  </div>
+
+  <!-- ONBOARDING INICIAL -->
+  <section id="onboarding" class="onboarding hidden" aria-label="Configuración inicial">
+    <div class="onb-card">
+      <div class="onb-steps" aria-hidden="true">
+        <div id="dot-1" class="onb-dot active"></div>
+        <div id="dot-2" class="onb-dot"></div>
+        <div id="dot-3" class="onb-dot"></div>
+      </div>
+
+      <!-- Paso 1: Bienvenida -->
+      <div id="onb-step-1" class="logo-wrap">
+        <div class="logo-orb" aria-hidden="true">
+          <img class="omnexa-photo" src="../mipmap-xxxhdpi/ic_launcher.png" alt="OMNEXA" />
+        </div>
+        <h1 class="onb-title">OMNEXA</h1>
+        <p class="onb-sub" data-i18n="tagline">Tu inteligencia. Tu espacio. Tu control.</p>
+        <div class="onb-nav" style="width:100%; margin-top:10px;">
+          <button id="onb-start-btn" class="btn btn-primary btn-full" type="button" data-i18n="start">Comenzar</button>
+        </div>
+      </div>
+
+      <!-- Paso 2: Idioma -->
+      <div id="onb-step-2" class="hidden" style="display:none; flex-direction:column; gap:14px;">
+        <h2 style="font-size:18px; text-align:center;" data-i18n="choose_lang_title">¿En qué idioma prefieres usar Omnexa?</h2>
+        <div class="lang-grid">
+          <button type="button" class="lang-card selected" data-lang="es">
+            <span style="font-size:20px;">🌐</span>
+            <span>Español</span>
+          </button>
+          <button type="button" class="lang-card" data-lang="en-US">
+            <span style="font-size:20px;">🇺🇸</span>
+            <span>English (United States)</span>
+          </button>
+        </div>
+        <p class="field-hint" style="text-align:center;" data-i18n="change_later_settings">Podrás cambiarlo después en Ajustes</p>
+        <div class="onb-nav">
+          <button id="onb-back-2" class="btn" style="flex:1;" type="button" data-i18n="back">Atrás</button>
+          <button id="onb-next-2" class="btn btn-primary" style="flex:1;" type="button" data-i18n="continue">Continuar</button>
+        </div>
+      </div>
+
+      <!-- Paso 3: Almacenamiento -->
+      <div id="onb-step-3" class="hidden" style="display:none; flex-direction:column; gap:14px;">
+        <h2 style="font-size:18px; text-align:center;" data-i18n="storage_title">Tus conversaciones, bajo tu control</h2>
+        <p class="field-hint" data-i18n="storage_desc">Omnexa guardará tus conversaciones y recuerdos en el almacenamiento local de tu dispositivo o en una carpeta que elijas. Las consultas que envíes se procesan en el servidor de IA para generar respuestas.</p>
+        <div class="onb-list">
+          <div>• <span data-i18n="storage_pt1">Elige dónde guardar tus datos</span></div>
+          <div>• <span data-i18n="storage_pt2">Consulta tus conversaciones anteriores</span></div>
+          <div>• <span data-i18n="storage_pt3">Elimina definitivamente los chats que ya no quieras conservar</span></div>
+        </div>
+        <div class="notice-box" id="onb-folder-info"></div>
+        <button id="onb-pick-folder-btn" class="btn btn-full" type="button" data-i18n="pick_folder">Elegir carpeta de respaldo</button>
+        <div class="onb-nav">
+          <button id="onb-back-3" class="btn" style="flex:1;" type="button" data-i18n="back">Atrás</button>
+          <button id="onb-finish-btn" class="btn btn-primary" style="flex:1;" type="button" data-i18n="continue">Continuar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERFAZ PRINCIPAL -->
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Historial de conversaciones">
+      <div class="sb-top">
+        <div class="sb-brand">
+          <span class="sb-brand-name">OMNEXA</span>
+          <button id="new-chat-btn" class="btn btn-primary btn-icon" type="button" data-i18n="new_chat">+ Nueva</button>
+        </div>
+        <input id="search-chats" class="search-box" type="search" placeholder="Buscar conversaciones..." aria-label="Buscar conversaciones" />
+      </div>
+
+      <div id="chat-list" class="chat-list"></div>
+
+      <div class="sb-bottom">
+        <button id="open-settings-btn" class="btn btn-full" type="button" data-i18n="settings">⚙️ Ajustes</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-btn" class="btn btn-icon menu-toggle" type="button" aria-label="Abrir historial">☰</button>
+          <div style="min-width:0;">
+            <div id="current-chat-title" style="font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">OMNEXA</div>
+            <div style="font-size:11px; color:var(--text-muted);">NEXARIA</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="conn-pill" class="conn-pill" title="Estado de conexión">
+            <span id="conn-dot" class="conn-dot"></span>
+            <span id="conn-text">Comprobando...</span>
+          </span>
+        </div>
+      </header>
+
+      <div id="messages-container" role="log" aria-live="polite"></div>
+
+      <!-- PANEL DE GRABACIÓN, GUARDADO LOCAL SIN INTERNET, REPASO Y REVISIÓN DE VOZ -->
+      <div id="voice-panel" class="voice-panel" aria-live="polite">
+        <div class="voice-status-line">
+          <span id="voice-status-text" class="rec-badge"><span class="rec-dot"></span> Grabando voz...</span>
+          <button id="voice-stop-btn" class="btn btn-danger btn-icon" type="button">Detener grabación</button>
+        </div>
+        <div id="voice-analysis-chip" class="voice-summary-chip hidden" style="display:none;"></div>
+        <div id="voice-review-actions" class="voice-review-actions hidden" style="display:none;">
+          <button id="voice-play-rec-btn" class="btn btn-icon" type="button">▶️ Escuchar grabación</button>
+          <button id="voice-repass-btn" class="btn btn-icon" type="button">🔍 Repasar transcripción</button>
+          <button id="voice-accept-btn" class="btn btn-primary btn-icon" type="button">✓ Aceptar y enviar</button>
+          <button id="voice-retry-btn" class="btn btn-icon" type="button">↻ Volver a grabar</button>
+          <button id="voice-cancel-btn" class="btn btn-danger btn-icon" type="button">Cancelar</button>
+        </div>
+      </div>
+
+      <!-- COMPOSITOR -->
+      <div class="composer-wrap">
+        <form id="composer-form" class="composer-form">
+          <button id="mic-btn" class="btn" type="button" aria-label="Dictar por voz" title="Grabar voz">🎙️</button>
+          <textarea id="prompt-input" rows="1" placeholder="Escribe un mensaje a Omnexa..." aria-label="Mensaje"></textarea>
+          <button id="stop-gen-btn" class="btn btn-danger hidden" style="display:none;" type="button" aria-label="Detener generación">⏹</button>
+          <button id="send-btn" class="btn btn-primary" type="submit" aria-label="Enviar mensaje">Enviar</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL DE AJUSTES CENTRALIZADOS -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Ajustes de Omnexa">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 style="font-size:16px;" data-i18n="settings_title">Ajustes de OMNEXA</h2>
+        <button id="close-settings-btn" class="btn btn-icon" type="button">✕</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tab-appearance" type="button" role="tab">Apariencia</button>
+        <button class="tab-btn" data-tab="tab-language" type="button" role="tab">Idioma</button>
+        <button class="tab-btn" data-tab="tab-voice" type="button" role="tab">Voz</button>
+        <button class="tab-btn" data-tab="tab-data" type="button" role="tab">Memoria y datos</button>
+        <button class="tab-btn" data-tab="tab-conn" type="button" role="tab">Conexión</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- APARIENCIA -->
+        <div id="tab-appearance" class="tab-pane active">
+          <div class="field-group">
+            <label for="pref-theme">Tema</label>
+            <select id="pref-theme">
+              <option value="dark">Oscuro (Azul marino)</option>
+              <option value="light">Claro</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label>Color de acento</label>
+            <div class="swatches" id="accent-swatches">
+              <button type="button" class="swatch active" data-color="#22d3ee" style="background:#22d3ee;" aria-label="Cian"></button>
+              <button type="button" class="swatch" data-color="#38bdf8" style="background:#38bdf8;" aria-label="Azul cielo"></button>
+              <button type="button" class="swatch" data-color="#34d399" style="background:#34d399;" aria-label="Esmeralda"></button>
+              <button type="button" class="swatch" data-color="#a78bfa" style="background:#a78bfa;" aria-label="Violeta"></button>
+              <button type="button" class="swatch" data-color="#f59e0b" style="background:#f59e0b;" aria-label="Ámbar"></button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="pref-font">Tipografía</label>
+            <select id="pref-font">
+              <option value='system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'>Sistema (Moderna)</option>
+              <option value='Georgia, "Times New Roman", serif'>Editorial (Serif)</option>
+              <option value='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'>Técnica (Monoespaciada)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="pref-font-size">Tamaño de texto: <span id="font-size-val">15px</span></label>
+            <input id="pref-font-size" type="range" min="13" max="20" step="1" value="15" />
+          </div>
+        </div>
+
+        <!-- IDIOMA -->
+        <div id="tab-language" class="tab-pane">
+          <div class="field-group">
+            <label for="pref-lang">Idioma de la interfaz</label>
+            <select id="pref-lang">
+              <option value="es">Español</option>
+              <option value="en-US">English (United States)</option>
+            </select>
+          </div>
+          <div class="row-between">
+            <div>
+              <div style="font-size:13px; font-weight:600;">Responder en el idioma del mensaje</div>
+              <div class="field-hint">Adapta el idioma de respuesta sin cambiar los botones de la interfaz.</div>
+            </div>
+            <input id="pref-auto-lang" type="checkbox" checked />
+          </div>
+        </div>
+
+        <!-- VOZ -->
+        <div id="tab-voice" class="tab-pane">
+          <div class="row-between">
+            <div>
+              <div style="font-size:13px; font-weight:600;">Lectura automática de respuestas</div>
+              <div class="field-hint">Lee en voz alta cada respuesta nueva de Omnexa.</div>
+            </div>
+            <input id="pref-auto-speak" type="checkbox" />
+          </div>
+
+          <div class="field-group">
+            <label for="pref-tts-voice">Voces disponibles en el dispositivo</label>
+            <select id="pref-tts-voice"></select>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="refresh-voices-btn" class="btn btn-icon" type="button">↻ Actualizar voces</button>
+              <button id="test-voice-btn" class="btn btn-icon" type="button">🔊 Probar voz</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="pref-tts-rate">Velocidad de lectura: <span id="tts-rate-val">1.0x</span></label>
+            <input id="pref-tts-rate" type="range" min="0.7" max="1.5" step="0.05" value="1.0" />
+          </div>
+
+          <div class="field-group">
+            <label for="pref-tts-vol">Volumen: <span id="tts-vol-val">100%</span></label>
+            <input id="pref-tts-vol" type="range" min="0.1" max="1.0" step="0.05" value="1.0" />
+          </div>
+
+          <div class="row-between">
+            <div>
+              <div style="font-size:13px; font-weight:600;">Análisis acústico local y System Prompt de voz</div>
+              <div class="field-hint">Guarda el audio local, repasa lo dicho en varias pasadas y envía la señal acústica (relajado, frustrado, voceando, pausas) como contexto de sistema.</div>
+            </div>
+            <input id="pref-acoustic" type="checkbox" checked />
+          </div>
+
+          <div class="field-group">
+            <label for="pref-rec-limit">Límite máximo de grabación: <span id="rec-limit-val">45s</span></label>
+            <input id="pref-rec-limit" type="range" min="15" max="120" step="5" value="45" />
+          </div>
+
+          <div class="notice-box" id="voice-engines-box">
+            <strong>Modelo de voz liviano y archivo local de audio:</strong><br/>
+            Cada grabación se guarda en caché local junto con su transcripción para que, si se va el internet, no tengas que hablar de nuevo. También puedes cargar un modelo/paquete de voz liviano en caché local.
+            <div style="margin-top:8px;">
+              <label for="voice-model-url-input" class="field-hint" style="display:block; margin-bottom:4px;">URL de modelo/paquete de voz liviano (.onnx / .bin / .zip)</label>
+              <input id="voice-model-url-input" class="search-box" type="url" placeholder="https://..." />
+            </div>
+            <div class="progress-bar" style="margin-top:8px;">
+              <div id="voice-dl-progress" class="progress-fill"></div>
+            </div>
+            <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="download-voice-model-btn" class="btn btn-primary btn-icon" type="button">⬇️ Cargar modelo liviano</button>
+              <button id="check-voice-cap-btn" class="btn btn-icon" type="button">Verificar capacidades de voz</button>
+              <button id="clear-voice-cache-btn" class="btn btn-danger btn-icon" type="button">Limpiar caché local</button>
+            </div>
+            <div id="voice-cap-result" style="margin-top:6px;"></div>
+          </div>
+        </div>
+
+        <!-- MEMORIA Y DATOS -->
+        <div id="tab-data" class="tab-pane">
+          <div class="notice-box" id="storage-quota-box">Calculando almacenamiento...</div>
+
+          <div class="row-between">
+            <div>
+              <div style="font-size:13px; font-weight:600;">Memoria global entre chats</div>
+              <div class="field-hint">Comparte datos clave entre conversaciones distintas solo si lo activas.</div>
+            </div>
+            <input id="pref-global-mem" type="checkbox" />
+          </div>
+
+          <div class="field-group">
+            <label>Carpeta de respaldo local</label>
+            <div class="field-hint" id="settings-folder-label">Sin carpeta vinculada</div>
+            <button id="settings-pick-folder-btn" class="btn" type="button">Seleccionar / cambiar carpeta</button>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="export-json-btn" class="btn" type="button">Exportar respaldo (.json)</button>
+            <button id="import-json-btn" class="btn" type="button">Importar respaldo</button>
+            <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" style="display:none;" />
+          </div>
+
+          <div class="field-group">
+            <button id="rebuild-summary-btn" class="btn" type="button">Reconstruir resumen de contexto del chat actual</button>
+          </div>
+
+          <div class="field-group">
+            <button id="wipe-all-btn" class="btn btn-danger" type="button">Borrar todos los datos locales</button>
+          </div>
+        </div>
+
+        <!-- CONEXIÓN -->
+        <div id="tab-conn" class="tab-pane">
+          <div class="notice-box" id="conn-detail-box">
+            Estado del servicio: sin comprobar.
+          </div>
+          <button id="check-conn-btn" class="btn btn-primary" type="button">Comprobar conexión</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const BACKEND_BASE = "http://de13.enzonic.com:24475";
+      const CHAT_ENDPOINT = BACKEND_BASE + "/chat";
+      const HEALTH_ENDPOINT = BACKEND_BASE + "/";
+      const DB_NAME = "omnexa_nexaria_db_v1";
+      const DB_VERSION = 1;
+      const PREFS_KEY = "omnexa_prefs_v1";
+      const VOICE_CACHE_NAME = "omnexa_voice_models_v1";
+      const AUDIO_ARCHIVE_CACHE = "omnexa_audio_archive_v1";
+
+      const I18N = {
+        es: {
+          tagline: "Tu inteligencia. Tu espacio. Tu control.",
+          start: "Comenzar",
+          choose_lang_title: "¿En qué idioma prefieres usar Omnexa?",
+          change_later_settings: "Podrás cambiarlo después en Ajustes",
+          back: "Atrás",
+          continue: "Continuar",
+          storage_title: "Tus conversaciones, bajo tu control",
+          storage_desc: "Omnexa guardará tus conversaciones y recuerdos en el almacenamiento local de tu dispositivo o en una carpeta que elijas. Las consultas que envíes se procesan en el servidor de IA para generar respuestas.",
+          storage_pt1: "Elige dónde guardar tus datos",
+          storage_pt2: "Consulta tus conversaciones anteriores",
+          storage_pt3: "Elimina definitivamente los chats que ya no quieras conservar",
+          pick_folder: "Elegir carpeta de respaldo",
+          new_chat: "+ Nueva",
+          settings: "⚙️ Ajustes",
+          settings_title: "Ajustes de OMNEXA"
+        },
+        "en-US": {
+          tagline: "Your intelligence. Your space. Your control.",
+          start: "Get Started",
+          choose_lang_title: "Which language do you prefer for Omnexa?",
+          change_later_settings: "You can change this later in Settings",
+          back: "Back",
+          continue: "Continue",
+          storage_title: "Your conversations, under your control",
+          storage_desc: "Omnexa stores your conversations and memories locally on your device or in a folder you choose. Queries you send are processed on the AI server to generate replies.",
+          storage_pt1: "Choose where to save your data",
+          storage_pt2: "Browse your previous conversations",
+          storage_pt3: "Permanently delete chats you no longer want to keep",
+          pick_folder: "Choose backup folder",
+          new_chat: "+ New",
+          settings: "⚙️ Settings",
+          settings_title: "OMNEXA Settings"
+        }
+      };
+
+      const defaultPrefs = {
+        onboarded: false,
+        theme: "dark",
+        accent: "#22d3ee",
+        font: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        fontSize: 15,
+        lang: "es",
+        autoReplyLang: true,
+        autoSpeak: false,
+        ttsVoiceURI: "",
+        ttsRate: 1.0,
+        ttsVolume: 1.0,
+        acousticAnalysis: true,
+        recLimitSec: 45,
+        globalMemory: false,
+        voiceModelUrl: ""
+      };
+
+      let prefs = { ...defaultPrefs };
+      let db = null;
+      let conversations = [];
+      let currentChatId = null;
+      let directoryHandle = null;
+      let isGenerating = false;
+      let activeAbortController = null;
+      let activeSpeechBtn = null;
+      let speechToken = 0;
+
+      // Estado de voz / grabación / guardado local / repaso en múltiples pasadas
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let recordedBlob = null;
+      let recordedAudioUrl = null;
+      let recTimerInterval = null;
+      let recStartTime = 0;
+      let speechRecPass1 = "";
+      let speechRecPass2 = "";
+      let speechRecPass3 = "";
+      let recognitionInstance = null;
+      let lastAcousticSummary = null;
+      let lastSavedAudioKey = null;
+
+      // Elementos DOM
+      const $ = (id) => document.getElementById(id);
+      const introSplashEl = $("intro-splash");
+      const onboardingEl = $("onboarding");
+      const sidebarEl = $("sidebar");
+      const sidebarBackdrop = $("sidebar-backdrop");
+      const chatListEl = $("chat-list");
+      const searchInput = $("search-chats");
+      const messagesEl = $("messages-container");
+      const currentTitleEl = $("current-chat-title");
+      const promptInput = $("prompt-input");
+      const composerForm = $("composer-form");
+      const sendBtn = $("send-btn");
+      const stopGenBtn = $("stop-gen-btn");
+      const micBtn = $("mic-btn");
+      const connDot = $("conn-dot");
+      const connText = $("conn-text");
+
+      const voicePanel = $("voice-panel");
+      const voiceStatusText = $("voice-status-text");
+      const voiceStopBtn = $("voice-stop-btn");
+      const voiceAnalysisChip = $("voice-analysis-chip");
+      const voiceReviewActions = $("voice-review-actions");
+
+      const settingsModal = $("settings-modal");
+
+      /* ------------------ IMAGEN DE OMNEXA ------------------ */
+      function initOmnexaPhotos() {
+        const candidates = [
+          "../mipmap-xxxhdpi/ic_launcher.png",
+          "./ic_launcher.png",
+          "ic_launcher.png",
+          "omnexa.png"
+        ];
+        document.querySelectorAll("img.omnexa-photo").forEach((img) => {
+          let idx = 0;
+          img.onerror = () => {
+            idx += 1;
+            if (idx < candidates.length) {
+              img.src = candidates[idx];
+            } else {
+              img.style.display = "none";
+            }
+          };
+        });
+      }
+
+      /* ------------------ UTILIDADES ------------------ */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function renderSafeMarkdown(rawText) {
+        if (window.marked && window.DOMPurify) {
+          const parsed = window.marked.parse(rawText, { breaks: true, gfm: true });
+          return window.DOMPurify.sanitize(parsed, {
+            USE_PROFILES: { html: true },
+            FORBID_TAGS: ["script", "style", "iframe", "object", "embed", "form"]
+          });
+        }
+        return escapeHtml(rawText).replace(/\n/g, "<br/>");
+      }
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(PREFS_KEY);
+          if (raw) prefs = { ...defaultPrefs, ...JSON.parse(raw) };
+        } catch (e) {}
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+        } catch (e) {}
+      }
+
+      function applyAppearance() {
+        document.body.setAttribute("data-theme", prefs.theme);
+        document.documentElement.style.setProperty("--accent", prefs.accent);
+        document.documentElement.style.setProperty("--font-family", prefs.font);
+        document.documentElement.style.setProperty("--font-size", prefs.fontSize + "px");
+
+        $("pref-theme").value = prefs.theme;
+        $("pref-font").value = prefs.font;
+        $("pref-font-size").value = prefs.fontSize;
+        $("font-size-val").textContent = prefs.fontSize + "px";
+
+        document.querySelectorAll("#accent-swatches .swatch").forEach((s) => {
+          s.classList.toggle("active", s.dataset.color === prefs.accent);
+        });
+      }
+
+      function applyLanguage() {
+        const dict = I18N[prefs.lang] || I18N.es;
+        document.documentElement.lang = prefs.lang;
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+        $("pref-lang").value = prefs.lang;
+        $("pref-auto-lang").checked = Boolean(prefs.autoReplyLang);
+      }
+
+      /* ------------------ INDEXEDDB ------------------ */
+      function openDatabase() {
+        return new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) {
+            reject(new Error("IndexedDB no disponible"));
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const database = e.target.result;
+            if (!database.objectStoreNames.contains("conversations")) {
+              database.createObjectStore("conversations", { keyPath: "id" });
+            }
+          };
+          req.onsuccess = (e) => {
+            db = e.target.result;
+            resolve(db);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function getAllConversationsDB() {
+        return new Promise((resolve) => {
+          if (!db) {
+            try {
+              const fallback = JSON.parse(localStorage.getItem("omnexa_fallback_chats") || "[]");
+              resolve(Array.isArray(fallback) ? fallback : []);
+            } catch (e) {
+              resolve([]);
+            }
+            return;
+          }
+          const tx = db.transaction("conversations", "readonly");
+          const store = tx.objectStore("conversations");
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const list = req.result || [];
+            list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            resolve(list);
+          };
+          req.onerror = () => resolve([]);
+        });
+      }
+
+      function saveConversationDB(conv) {
+        return new Promise((resolve, reject) => {
+          if (!db) {
+            try {
+              const idx = conversations.findIndex((c) => c.id === conv.id);
+              if (idx >= 0) conversations[idx] = conv;
+              else conversations.unshift(conv);
+              localStorage.setItem("omnexa_fallback_chats", JSON.stringify(conversations));
+              resolve();
+            } catch (err) {
+              reject(err);
+            }
+            return;
+          }
+          const tx = db.transaction("conversations", "readwrite");
+          const store = tx.objectStore("conversations");
+          const req = store.put(conv);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function deleteConversationDB(id) {
+        return new Promise((resolve) => {
+          if (!db) {
+            conversations = conversations.filter((c) => c.id !== id);
+            try {
+              localStorage.setItem("omnexa_fallback_chats", JSON.stringify(conversations));
+            } catch (e) {}
+            resolve();
+            return;
+          }
+          const tx = db.transaction("conversations", "readwrite");
+          const store = tx.objectStore("conversations");
+          const req = store.delete(id);
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+        });
+      }
+
+      function clearAllConversationsDB() {
+        return new Promise((resolve) => {
+          if (!db) {
+            conversations = [];
+            try { localStorage.removeItem("omnexa_fallback_chats"); } catch (e) {}
+            resolve();
+            return;
+          }
+          const tx = db.transaction("conversations", "readwrite");
+          const store = tx.objectStore("conversations");
+          const req = store.clear();
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+        });
+      }
+
+      /* ------------------ CARPETAS Y RESPALDO ------------------ */
+      function updateFolderLabels() {
+        const supported = "showDirectoryPicker" in window;
+        let label = "";
+        if (directoryHandle) {
+          label = "Carpeta activa: " + directoryHandle.name;
+        } else if (supported) {
+          label = "Compatible con selección de carpeta (aún no elegida).";
+        } else {
+          label = "Tu navegador no soporta acceso directo a carpetas; se usará IndexedDB local y exportación/importación JSON.";
+        }
+        $("onb-folder-info").textContent = label;
+        $("settings-folder-label").textContent = label;
+      }
+
+      async function pickBackupFolder() {
+        if (!("showDirectoryPicker" in window)) {
+          alert("Este navegador Android no permite vincular carpetas directamente. Tus chats se guardan en IndexedDB local y puedes exportarlos en JSON cuando quieras.");
+          return;
+        }
+        try {
+          directoryHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+          updateFolderLabels();
+          await syncConversationToFolder(getCurrentConversation());
+        } catch (e) {
+          if (e && e.name !== "AbortError") {
+            alert("No se pudo acceder a la carpeta seleccionada: " + e.message);
+          }
+        }
+      }
+
+      async function syncConversationToFolder(conv) {
+        if (!directoryHandle || !conv || !conv.messages || conv.messages.length === 0) return;
+        try {
+          let perm = await directoryHandle.queryPermission({ mode: "readwrite" });
+          if (perm !== "granted") {
+            perm = await directoryHandle.requestPermission({ mode: "readwrite" });
+          }
+          if (perm !== "granted") {
+            directoryHandle = null;
+            updateFolderLabels();
+            return;
+          }
+          const fileHandle = await directoryHandle.getFileHandle(`${conv.id}.json`, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(JSON.stringify(conv, null, 2));
+          await writable.close();
+        } catch (e) {
+          directoryHandle = null;
+          updateFolderLabels();
+        }
+      }
+
+      async function deleteConversationFromFolder(id) {
+        if (!directoryHandle) return;
+        try {
+          await directoryHandle.removeEntry(`${id}.json`);
+        } catch (e) {}
+      }
+
+      /* ------------------ GESTIÓN DE CONVERSACIONES ------------------ */
+      function createNewConversationObject() {
+        const now = Date.now();
+        return {
+          id: "conv_" + now + "_" + Math.random().toString(36).slice(2, 6),
+          title: prefs.lang === "en-US" ? "New conversation" : "Nueva conversación",
+          createdAt: now,
+          updatedAt: now,
+          summary: "",
+          messages: []
+        };
+      }
+
+      function getCurrentConversation() {
+        return conversations.find((c) => c.id === currentChatId) || null;
+      }
+
+      async function startNewConversation() {
+        stopSpeaking();
+        const conv = createNewConversationObject();
+        conversations.unshift(conv);
+        currentChatId = conv.id;
+        await saveConversationDB(conv);
+        renderSidebar();
+        renderMessages();
+        closeSidebarMobile();
+      }
+
+      function buildConversationSummary(conv) {
+        if (!conv || !Array.isArray(conv.messages) || conv.messages.length <= 8) return "";
+        const older = conv.messages.slice(0, -8);
+        const snippets = [];
+        const seen = new Set();
+        for (const m of older) {
+          const clean = m.content.replace(/\s+/g, " ").trim().slice(0, 140);
+          if (clean && !seen.has(clean)) {
+            seen.add(clean);
+            snippets.push(`${m.role === "user" ? "Usuario" : "OMNEXA"}: ${clean}`);
+          }
+          if (snippets.length >= 8) break;
+        }
+        return snippets.join(" | ").slice(0, 1100);
+      }
+
+      function buildContextMessagesForBackend(conv, acousticSummary) {
+        const context = [];
+
+        if (prefs.globalMemory) {
+          const otherSummaries = conversations
+            .filter((c) => c.id !== conv.id && c.summary)
+            .slice(0, 3)
+            .map((c) => `[${c.title}]: ${c.summary}`);
+          if (otherSummaries.length > 0) {
+            context.push({
+              role: "user",
+              content: "[Contexto de conversaciones previas autorizadas por el usuario]: " + otherSummaries.join(" ; ")
+            });
+          }
+        }
+
+        if (conv.summary) {
+          context.push({
+            role: "user",
+            content: "[Resumen de contexto previo de esta conversación]: " + conv.summary
+          });
+        }
+
+        if (prefs.autoReplyLang) {
+          context.push({
+            role: "user",
+            content: "[Preferencia de idioma]: Responde en el mismo idioma en que está escrito este mensaje."
+          });
+        }
+
+        if (acousticSummary && prefs.acousticAnalysis) {
+          context.push({
+            role: "system",
+            content: `[OMNEXA Voice System Prompt — estimación acústica local orientativa, no certeza absoluta]: ${acousticSummary}`
+          });
+        }
+
+        const recent = conv.messages.slice(-14).map((m) => ({
+          role: m.role,
+          content: m.content
+        }));
+
+        return context.concat(recent);
+      }
+
+      function renderSidebar() {
+        const q = searchInput.value.trim().toLowerCase();
+        chatListEl.innerHTML = "";
+        const filtered = conversations.filter((c) => {
+          if (!q) return true;
+          if ((c.title || "").toLowerCase().includes(q)) return true;
+          return (c.messages || []).some((m) => (m.content || "").toLowerCase().includes(q));
+        });
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "field-hint";
+          empty.style.padding = "14px";
+          empty.style.textAlign = "center";
+          empty.textContent = "Sin conversaciones que coincidan.";
+          chatListEl.appendChild(empty);
+          return;
+        }
+
+        for (const conv of filtered) {
+          const item = document.createElement("div");
+          item.className = "chat-item" + (conv.id === currentChatId ? " active" : "");
+
+          const meta = document.createElement("div");
+          meta.className = "chat-item-meta";
+          const dateStr = new Date(conv.updatedAt || conv.createdAt).toLocaleDateString();
+          meta.innerHTML = `
+            <div class="chat-item-title">${escapeHtml(conv.title)}</div>
+            <div class="chat-item-sub">${dateStr} · ${(conv.messages || []).length} msgs</div>
+          `;
+          meta.addEventListener("click", () => {
+            stopSpeaking();
+            currentChatId = conv.id;
+            renderSidebar();
+            renderMessages();
+            closeSidebarMobile();
+          });
+
+          const btns = document.createElement("div");
+          btns.className = "chat-item-btns";
+
+          const renameBtn = document.createElement("button");
+          renameBtn.type = "button";
+          renameBtn.className = "btn btn-icon";
+          renameBtn.textContent = "✏️";
+          renameBtn.title = "Cambiar título";
+          renameBtn.setAttribute("aria-label", "Cambiar título");
+          renameBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const nextTitle = prompt("Nuevo título para esta conversación:", conv.title);
+            if (nextTitle && nextTitle.trim()) {
+              conv.title = nextTitle.trim().slice(0, 80);
+              conv.updatedAt = Date.now();
+              await saveConversationDB(conv);
+              await syncConversationToFolder(conv);
+              renderSidebar();
+              if (conv.id === currentChatId) currentTitleEl.textContent = conv.title;
+            }
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger btn-icon";
+          delBtn.textContent = "🗑";
+          delBtn.title = "Eliminar conversación";
+          delBtn.setAttribute("aria-label", "Eliminar conversación");
+          delBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const ok = confirm(`¿Eliminar definitivamente "${conv.title}" y todos sus mensajes?`);
+            if (!ok) return;
+            await deleteConversationDB(conv.id);
+            await deleteConversationFromFolder(conv.id);
+            conversations = conversations.filter((c) => c.id !== conv.id);
+            if (conversations.length === 0) {
+              await startNewConversation();
+            } else {
+              if (currentChatId === conv.id) currentChatId = conversations[0].id;
+              renderSidebar();
+              renderMessages();
+            }
+          });
+
+          btns.appendChild(renameBtn);
+          btns.appendChild(delBtn);
+          item.appendChild(meta);
+          item.appendChild(btns);
+          chatListEl.appendChild(item);
+        }
+      }
+
+      function renderMessages() {
+        const conv = getCurrentConversation();
+        messagesEl.innerHTML = "";
+        if (!conv) return;
+
+        currentTitleEl.textContent = conv.title || "OMNEXA";
+
+        if (!conv.messages || conv.messages.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.innerHTML = `
+            <div class="logo-orb" style="width:62px;height:62px;">
+              <img class="omnexa-photo" src="../mipmap-xxxhdpi/ic_launcher.png" alt="OMNEXA" />
+            </div>
+            <h2>OMNEXA</h2>
+            <p>Escribe un mensaje o pulsa el micrófono para grabar tu voz y revisarla antes de enviarla.</p>
+          `;
+          messagesEl.appendChild(empty);
+          initOmnexaPhotos();
+          return;
+        }
+
+        for (const msg of conv.messages) {
+          appendMessageElement(msg, false);
+        }
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      function appendMessageElement(msg, autoScroll = true) {
+        const empty = messagesEl.querySelector(".empty-state");
+        if (empty) empty.remove();
+
+        const row = document.createElement("div");
+        row.className = `msg-row ${msg.role}${msg.isError ? " error" : ""}`;
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+
+        if (msg.role === "assistant" && !msg.isError) {
+          bubble.innerHTML = renderSafeMarkdown(msg.content);
+          bubble.querySelectorAll("pre").forEach((pre) => {
+            const copyCodeBtn = document.createElement("button");
+            copyCodeBtn.type = "button";
+            copyCodeBtn.className = "code-copy-btn";
+            copyCodeBtn.textContent = "Copiar";
+            copyCodeBtn.addEventListener("click", () => {
+              const codeText = pre.querySelector("code") ? pre.querySelector("code").innerText : pre.innerText;
+              navigator.clipboard.writeText(codeText).catch(() => {});
+              copyCodeBtn.textContent = "Copiado";
+              setTimeout(() => { copyCodeBtn.textContent = "Copiar"; }, 1400);
+            });
+            pre.appendChild(copyCodeBtn);
+          });
+        } else {
+          bubble.textContent = msg.content;
+        }
+
+        row.appendChild(bubble);
+
+        if (msg.role === "assistant") {
+          const actions = document.createElement("div");
+          actions.className = "msg-actions";
+
+          if (!msg.isError) {
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "btn btn-icon";
+            copyBtn.textContent = "Copiar";
+            copyBtn.addEventListener("click", () => {
+              navigator.clipboard.writeText(msg.content).catch(() => {});
+              copyBtn.textContent = "Copiado";
+              setTimeout(() => { copyBtn.textContent = "Copiar"; }, 1400);
+            });
+
+            const speakBtn = document.createElement("button");
+            speakBtn.type = "button";
+            speakBtn.className = "btn btn-icon";
+            speakBtn.textContent = "🔊 Escuchar";
+            speakBtn.addEventListener("click", () => speakText(msg.content, speakBtn));
+
+            actions.appendChild(copyBtn);
+            actions.appendChild(speakBtn);
+          } else if (msg.retryText) {
+            const retryBtn = document.createElement("button");
+            retryBtn.type = "button";
+            retryBtn.className = "btn btn-icon";
+            retryBtn.textContent = "↻ Reintentar";
+            retryBtn.addEventListener("click", () => {
+              row.remove();
+              sendMessageToBackend(msg.retryText, true);
+            });
+            actions.appendChild(retryBtn);
+          }
+
+          row.appendChild(actions);
+        }
+
+        messagesEl.appendChild(row);
+        if (autoScroll) {
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+        return row;
+      }
+
+      /* ------------------ CONEXIÓN CON BACKEND ------------------ */
+      async function checkBackendHealth() {
+        connDot.className = "conn-dot";
+        connText.textContent = "Comprobando...";
+        $("conn-detail-box").textContent = "Verificando conexión con el servidor...";
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+        try {
+          const res = await fetch(HEALTH_ENDPOINT, { method: "GET", signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (data && data.status === "online") {
+            connDot.className = "conn-dot online";
+            connText.textContent = "En línea";
+            $("conn-detail-box").textContent = "Conectado correctamente al servidor de OMNEXA.";
+            return true;
+          }
+          throw new Error("Respuesta inesperada");
+        } catch (err) {
+          clearTimeout(timer);
+          connDot.className = "conn-dot offline";
+          connText.textContent = "Sin conexión";
+          const mixedNote = location.protocol === "https:"
+            ? " Nota: estás abriendo esta página desde HTTPS y el servidor usa HTTP; el navegador puede bloquear la conexión por contenido mixto."
+            : "";
+          $("conn-detail-box").textContent = "No se pudo conectar con el backend. Verifica que el servidor esté encendido y tu conexión a internet." + mixedNote;
+          return false;
+        }
+      }
+
+      async function sendMessageToBackend(userText, isRetry = false) {
+        if (isGenerating) return;
+        const cleanText = userText.trim();
+        if (!cleanText) return;
+
+        const conv = getCurrentConversation();
+        if (!conv) return;
+
+        isGenerating = true;
+        sendBtn.disabled = true;
+        micBtn.disabled = true;
+        stopGenBtn.style.display = "inline-flex";
+
+        if (!isRetry) {
+          const userMsg = { role: "user", content: cleanText, ts: Date.now() };
+          conv.messages.push(userMsg);
+          if (conv.messages.length === 1) {
+            conv.title = cleanText.slice(0, 48);
+          }
+          conv.updatedAt = Date.now();
+          conv.summary = buildConversationSummary(conv);
+          await saveConversationDB(conv);
+          await syncConversationToFolder(conv);
+          renderSidebar();
+          appendMessageElement(userMsg, true);
+          promptInput.value = "";
+          autoResizeTextarea();
+        }
+
+        const thinkingRow = document.createElement("div");
+        thinkingRow.className = "msg-row assistant";
+        thinkingRow.innerHTML = `<div class="msg-bubble" style="color:var(--text-muted);">OMNEXA está pensando...</div>`;
+        messagesEl.appendChild(thinkingRow);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+
+        const payloadMessages = buildContextMessagesForBackend(conv, lastAcousticSummary);
+        lastAcousticSummary = null;
+
+        activeAbortController = new AbortController();
+        const timeoutId = setTimeout(() => {
+          if (activeAbortController) activeAbortController.abort();
+        }, 95000);
+
+        try {
+          const res = await fetch(CHAT_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              prompt: cleanText,
+              messages: payloadMessages
+            }),
+            signal: activeAbortController.signal
+          });
+          clearTimeout(timeoutId);
+
+          let data = null;
+          try {
+            data = await res.json();
+          } catch (jsonErr) {
+            throw new Error("El servidor devolvió una respuesta inválida.");
+          }
+
+          thinkingRow.remove();
+
+          if (!res.ok || !data || !data.ok || typeof data.reply !== "string" || !data.reply.trim()) {
+            const errMsg = (data && data.error) ? data.error : "El servidor no pudo generar una respuesta válida.";
+            appendMessageElement({ role: "assistant", content: errMsg, isError: true, retryText: cleanText }, true);
+            return;
+          }
+
+          const botMsg = { role: "assistant", content: data.reply.trim(), ts: Date.now() };
+          conv.messages.push(botMsg);
+          conv.updatedAt = Date.now();
+          conv.summary = buildConversationSummary(conv);
+          await saveConversationDB(conv);
+          await syncConversationToFolder(conv);
+          renderSidebar();
+
+          const botRow = appendMessageElement(botMsg, true);
+          connDot.className = "conn-dot online";
+          connText.textContent = "En línea";
+
+          if (prefs.autoSpeak) {
+            const speakBtn = botRow.querySelector(".msg-actions button:nth-child(2)");
+            speakText(botMsg.content, speakBtn);
+          }
+        } catch (err) {
+          clearTimeout(timeoutId);
+          thinkingRow.remove();
+          const aborted = err && err.name === "AbortError";
+          const msgText = aborted
+            ? "Generación detenida o tiempo de espera agotado."
+            : "Error de red al conectar con el servidor. Tu mensaje sigue guardado.";
+          if (!aborted) {
+            connDot.className = "conn-dot offline";
+            connText.textContent = "Sin conexión";
+          }
+          appendMessageElement({ role: "assistant", content: msgText, isError: true, retryText: cleanText }, true);
+        } finally {
+          isGenerating = false;
+          activeAbortController = null;
+          sendBtn.disabled = false;
+          micBtn.disabled = false;
+          stopGenBtn.style.display = "none";
+          promptInput.focus();
+        }
+      }
+
+      /* ------------------ SÍNTESIS DE VOZ (TTS) Y MODELO LIVIANO ------------------ */
+      function populateVoices() {
+        const sel = $("pref-tts-voice");
+        sel.innerHTML = "";
+        if (!("speechSynthesis" in window)) {
+          const opt = document.createElement("option");
+          opt.textContent = "Síntesis de voz no disponible en este navegador";
+          sel.appendChild(opt);
+          sel.disabled = true;
+          return;
+        }
+        sel.disabled = false;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices.length) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "Voz predeterminada del sistema";
+          sel.appendChild(opt);
+          return;
+        }
+        voices.forEach((v) => {
+          const opt = document.createElement("option");
+          opt.value = v.voiceURI;
+          opt.textContent = `${v.name} (${v.lang})`;
+          if (v.voiceURI === prefs.ttsVoiceURI) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      }
+
+      function sanitizeTextForSpeech(mdText) {
+        return mdText
+          .replace(/```[\s\S]*?```/g, " Bloque de código omitido. ")
+          .replace(/`[^`]+`/g, " ")
+          .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, " ")
+          .replace(/[#*_>\-\[\]()]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function splitIntoSafeChunks(text, maxLen = 220) {
+        const sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
+        const chunks = [];
+        let current = "";
+        for (const s of sentences) {
+          if ((current + " " + s).trim().length <= maxLen) {
+            current = (current + " " + s).trim();
+          } else {
+            if (current) chunks.push(current);
+            current = s.trim();
+          }
+        }
+        if (current) chunks.push(current);
+        return chunks;
+      }
+
+      function stopSpeaking() {
+        speechToken += 1;
+        if (activeSpeechBtn) {
+          activeSpeechBtn.textContent = "🔊 Escuchar";
+          activeSpeechBtn = null;
+        }
+        if ("speechSynthesis" in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+      }
+
+      function speakText(rawText, btnEl = null) {
+        if (!("speechSynthesis" in window)) return;
+        const clean = sanitizeTextForSpeech(rawText);
+        if (!clean) return;
+
+        stopSpeaking();
+        const myToken = speechToken;
+        const chunks = splitIntoSafeChunks(clean);
+        const voices = window.speechSynthesis.getVoices();
+        const chosenVoice = voices.find((v) => v.voiceURI === prefs.ttsVoiceURI) || null;
+
+        if (btnEl) {
+          btnEl.textContent = "⏹ Reiniciar";
+          activeSpeechBtn = btnEl;
+        }
+
+        let idx = 0;
+        function speakNext() {
+          if (myToken !== speechToken || idx >= chunks.length) {
+            if (myToken === speechToken && activeSpeechBtn) {
+              activeSpeechBtn.textContent = "🔊 Escuchar";
+              activeSpeechBtn = null;
+            }
+            return;
+          }
+          const utt = new SpeechSynthesisUtterance(chunks[idx]);
+          if (chosenVoice) utt.voice = chosenVoice;
+          utt.lang = chosenVoice ? chosenVoice.lang : prefs.lang;
+          utt.rate = Number(prefs.ttsRate) || 1.0;
+          utt.volume = Number(prefs.ttsVolume) || 1.0;
+          utt.onend = () => {
+            idx += 1;
+            speakNext();
+          };
+          utt.onerror = () => {
+            if (myToken === speechToken) stopSpeaking();
+          };
+          window.speechSynthesis.speak(utt);
+        }
+
+        setTimeout(speakNext, 50);
+      }
+
+      async function downloadVoiceModelToCache(url) {
+        const cleanUrl = (url || "").trim();
+        if (!cleanUrl) {
+          $("voice-cap-result").textContent = "Ingresa primero una URL válida del modelo de voz liviano.";
+          return;
+        }
+        if (!("caches" in window)) {
+          $("voice-cap-result").textContent = "Cache Storage no disponible en este entorno.";
+          return;
+        }
+
+        const bar = $("voice-dl-progress");
+        bar.style.width = "15%";
+        $("voice-cap-result").textContent = "Cargando modelo de voz liviano en caché local...";
+
+        try {
+          const res = await fetch(cleanUrl);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const contentLength = Number(res.headers.get("content-length") || 0);
+          const maxBytes = 120 * 1024 * 1024; // margen liviano
+          if (contentLength > maxBytes) {
+            throw new Error("El modelo supera el límite liviano de 120 MB.");
+          }
+
+          let blob;
+          if (res.body && typeof res.body.getReader === "function") {
+            const reader = res.body.getReader();
+            const parts = [];
+            let received = 0;
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              received += value.byteLength;
+              if (received > maxBytes) {
+                throw new Error("Descarga detenida: supera el límite liviano de 120 MB.");
+              }
+              parts.push(value);
+              if (contentLength > 0) {
+                bar.style.width = Math.min(95, Math.round((received / contentLength) * 100)) + "%";
+              } else {
+                bar.style.width = "55%";
+              }
+            }
+            blob = new Blob(parts);
+          } else {
+            blob = await res.blob();
+            if (blob.size > maxBytes) {
+              throw new Error("El paquete supera el límite liviano de 120 MB.");
+            }
+          }
+
+          const cache = await caches.open(VOICE_CACHE_NAME);
+          await cache.put(
+            cleanUrl,
+            new Response(blob, {
+              headers: { "Content-Type": res.headers.get("content-type") || "application/octet-stream" }
+            })
+          );
+
+          prefs.voiceModelUrl = cleanUrl;
+          savePrefs();
+          bar.style.width = "100%";
+          const sizeMB = (blob.size / (1024 * 1024)).toFixed(2);
+          $("voice-cap-result").textContent = `Modelo liviano guardado en caché local (${sizeMB} MB).`;
+        } catch (err) {
+          bar.style.width = "0%";
+          $("voice-cap-result").textContent = "Error al cargar modelo: " + err.message;
+        }
+      }
+
+      /* ------------------ GRABACIÓN, GUARDADO LOCAL SIN INTERNET Y REPASO ------------------ */
+      async function saveAudioAndTranscriptLocally(blob, transcriptText) {
+        if (!("caches" in window) || !blob) return null;
+        try {
+          const key = `https://omnexa.local/audio/${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          const cache = await caches.open(AUDIO_ARCHIVE_CACHE);
+          await cache.put(
+            key,
+            new Response(blob, {
+              headers: {
+                "Content-Type": blob.type || "audio/webm",
+                "X-Omnexa-Transcript": encodeURIComponent((transcriptText || "").slice(0, 1200))
+              }
+            })
+          );
+          return key;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function cleanupRecordingBuffers() {
+        if (recTimerInterval) {
+          clearInterval(recTimerInterval);
+          recTimerInterval = null;
+        }
+        if (recordedAudioUrl) {
+          URL.revokeObjectURL(recordedAudioUrl);
+          recordedAudioUrl = null;
+        }
+        recordedBlob = null;
+        audioChunks = [];
+      }
+
+      function closeVoicePanel() {
+        cleanupRecordingBuffers();
+        voicePanel.classList.remove("open");
+        voiceAnalysisChip.style.display = "none";
+        voiceReviewActions.style.display = "none";
+        micBtn.disabled = false;
+      }
+
+      async function startVoiceRecording() {
+        if (isGenerating) return;
+        stopSpeaking();
+        cleanupRecordingBuffers();
+        speechRecPass1 = "";
+        speechRecPass2 = "";
+        speechRecPass3 = "";
+        lastAcousticSummary = null;
+        lastSavedAudioKey = null;
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          alert("Tu navegador no permite grabar audio desde el micrófono.");
+          return;
+        }
+
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (err) {
+          alert("No se obtuvo permiso para usar el micrófono. Actívalo en los ajustes del navegador.");
+          return;
+        }
+
+        voicePanel.classList.add("open");
+        voiceStatusText.innerHTML = `<span class="rec-dot"></span> Grabando voz (0s / ${prefs.recLimitSec}s)...`;
+        voiceStopBtn.style.display = "inline-flex";
+        voiceAnalysisChip.style.display = "none";
+        voiceReviewActions.style.display = "none";
+        micBtn.disabled = true;
+
+        try {
+          mediaRecorder = new MediaRecorder(stream);
+        } catch (e) {
+          stream.getTracks().forEach((t) => t.stop());
+          closeVoicePanel();
+          alert("No se pudo iniciar la grabadora de audio en este dispositivo.");
+          return;
+        }
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          if (recognitionInstance) {
+            try { recognitionInstance.stop(); } catch (e) {}
+          }
+          await processCompletedRecording();
+        };
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRec) {
+          try {
+            recognitionInstance = new SpeechRec();
+            recognitionInstance.lang = prefs.lang;
+            recognitionInstance.continuous = true;
+            recognitionInstance.interimResults = true;
+            recognitionInstance.maxAlternatives = 3;
+
+            recognitionInstance.onresult = (event) => {
+              let final1 = "";
+              let final2 = "";
+              let final3 = "";
+              for (let i = 0; i < event.results.length; i++) {
+                const res = event.results[i];
+                if (res.isFinal) {
+                  final1 += (res[0] ? res[0].transcript : "") + " ";
+                  final2 += (res[1] ? res[1].transcript : (res[0] ? res[0].transcript : "")) + " ";
+                  final3 += (res[2] ? res[2].transcript : (res[0] ? res[0].transcript : "")) + " ";
+                }
+              }
+              if (final1.trim()) speechRecPass1 = final1.trim();
+              if (final2.trim()) speechRecPass2 = final2.trim();
+              if (final3.trim()) speechRecPass3 = final3.trim();
+            };
+            recognitionInstance.onerror = () => {};
+            recognitionInstance.start();
+          } catch (e) {}
+        }
+
+        recStartTime = Date.now();
+        mediaRecorder.start(250);
+
+        recTimerInterval = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - recStartTime) / 1000);
+          voiceStatusText.innerHTML = `<span class="rec-dot"></span> Grabando voz (${elapsed}s / ${prefs.recLimitSec}s)...`;
+          if (elapsed >= Number(prefs.recLimitSec)) {
+            stopVoiceRecording();
+          }
+        }, 500);
+      }
+
+      function stopVoiceRecording() {
+        if (recTimerInterval) {
+          clearInterval(recTimerInterval);
+          recTimerInterval = null;
+        }
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+      }
+
+      async function analyzeAudioAcoustics(blob) {
+        if (!prefs.acousticAnalysis) return null;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+
+        let ctx;
+        try {
+          ctx = new AudioCtx();
+          const arrayBuf = await blob.arrayBuffer();
+          const audioBuf = await ctx.decodeAudioData(arrayBuf);
+          const channel = audioBuf.getChannelData(0);
+          const sampleRate = audioBuf.sampleRate;
+          const totalDuration = audioBuf.duration;
+
+          if (totalDuration < 0.25 || channel.length === 0) {
+            return { speechDetected: false, summaryText: "Sin actividad vocal suficiente (grabación muy breve)." };
+          }
+
+          const frameSize = Math.floor(sampleRate * 0.05);
+          const energies = [];
+          for (let i = 0; i < channel.length; i += frameSize) {
+            let sum = 0;
+            const end = Math.min(i + frameSize, channel.length);
+            for (let j = i; j < end; j++) {
+              sum += channel[j] * channel[j];
+            }
+            energies.push(Math.sqrt(sum / (end - i)));
+          }
+
+          const maxRms = Math.max(...energies, 0.0001);
+          const activeThreshold = Math.max(0.012, maxRms * 0.18);
+          let activeFrames = 0;
+          let pauseCount = 0;
+          let inPause = false;
+          const activeEnergies = [];
+
+          for (const e of energies) {
+            if (e >= activeThreshold) {
+              activeFrames++;
+              activeEnergies.push(e);
+              inPause = false;
+            } else {
+              if (!inPause && activeFrames > 0) {
+                pauseCount++;
+                inPause = true;
+              }
+            }
+          }
+
+          const activeRatio = activeFrames / energies.length;
+          if (activeRatio < 0.06 || activeEnergies.length === 0) {
+            return { speechDetected: false, summaryText: "No se detectó habla clara en la grabación." };
+          }
+
+          const avgEnergy = activeEnergies.reduce((a, b) => a + b, 0) / activeEnergies.length;
+          const variance = activeEnergies.reduce((acc, v) => acc + Math.pow(v - avgEnergy, 2), 0) / activeEnergies.length;
+          const stdDev = Math.sqrt(variance);
+          const dynamicRange = stdDev / (avgEnergy || 0.0001);
+
+          // Señales acústicas orientativas (sin afirmar emoción con certeza)
+          let vocalStyle = "moderado/neutral";
+          if (avgEnergy > 0.15 && dynamicRange > 0.45) {
+            vocalStyle = "intensidad alta / posible voceo o tensión marcada";
+          } else if (avgEnergy > 0.14) {
+            vocalStyle = "intensidad alta / posible voceo o énfasis fuerte";
+          } else if (avgEnergy < 0.04 && dynamicRange < 0.32) {
+            vocalStyle = "intensidad suave y estable / posible tono relajado o pausado";
+          } else if (dynamicRange > 0.58 && pauseCount >= 3) {
+            vocalStyle = "variación dinámica marcada y pausas / posible frustración o apuro";
+          }
+
+          const pausesLabel = pauseCount >= 4 ? "frecuentes" : pauseCount >= 1 ? "moderadas" : "breves o mínimas";
+
+          const summaryText = `Duración: ${totalDuration.toFixed(1)}s; señal acústica: ${vocalStyle}; pausas: ${pausesLabel}; nota: estimación acústica incierta, no afirmarla como hecho.`;
+          return { speechDetected: true, summaryText, activeDuration: activeRatio * totalDuration };
+        } catch (e) {
+          return null;
+        } finally {
+          if (ctx) {
+            try { await ctx.close(); } catch (e) {}
+          }
+        }
+      }
+
+      function runMultiPassTranscriptReview(pass1, pass2, pass3) {
+        const candidates = [pass1, pass2, pass3]
+          .map((t) => (t || "").replace(/\s+/g, " ").trim())
+          .filter(Boolean);
+
+        if (candidates.length === 0) {
+          return { text: "", passesCount: 0, hadDiff: false };
+        }
+
+        // Elegimos la pasada más completa para evitar que se pierdan palabras
+        let best = candidates[0];
+        for (const c of candidates) {
+          if (c.split(" ").length > best.split(" ").length) {
+            best = c;
+          }
+        }
+
+        const uniqueSet = new Set(candidates.map((c) => c.toLowerCase()));
+        return {
+          text: best,
+          passesCount: candidates.length,
+          hadDiff: uniqueSet.size > 1
+        };
+      }
+
+      async function processCompletedRecording() {
+        voiceStopBtn.style.display = "none";
+        voiceStatusText.textContent = "Guardando audio localmente y repasando transcripción en varias pasadas...";
+
+        recordedBlob = new Blob(audioChunks, { type: audioChunks[0]?.type || "audio/webm" });
+        audioChunks = [];
+        recordedAudioUrl = URL.createObjectURL(recordedBlob);
+
+        const review = runMultiPassTranscriptReview(speechRecPass1, speechRecPass2, speechRecPass3);
+        lastSavedAudioKey = await saveAudioAndTranscriptLocally(recordedBlob, review.text || promptInput.value);
+
+        const acoustic = await analyzeAudioAcoustics(recordedBlob);
+
+        if (acoustic && !acoustic.speechDetected && !review.text) {
+          voiceStatusText.textContent = "No se detectó habla clara en la grabación (audio guardado en caché local).";
+          voiceAnalysisChip.style.display = "block";
+          voiceAnalysisChip.textContent = acoustic.summaryText;
+          voiceReviewActions.style.display = "flex";
+          $("voice-accept-btn").style.display = "none";
+          return;
+        }
+
+        $("voice-accept-btn").style.display = "inline-flex";
+
+        let uncertaintyNote = lastSavedAudioKey
+          ? "Audio guardado localmente (no tendrás que volver a hablar si falla el internet)."
+          : "";
+
+        if (review.hadDiff) {
+          uncertaintyNote += (uncertaintyNote ? " " : "") +
+            `Repasado en ${review.passesCount} pasadas con variantes detectadas; revisa el texto antes de enviar.`;
+        } else if (review.passesCount > 0) {
+          uncertaintyNote += (uncertaintyNote ? " " : "") +
+            `Repasado en ${review.passesCount} pasada(s) sin omisiones detectadas.`;
+        }
+
+        if (review.text) {
+          const wordCount = review.text.split(/\s+/).length;
+          const dur = (acoustic && acoustic.activeDuration) ? acoustic.activeDuration : Math.max(1, (Date.now() - recStartTime) / 1000);
+          const wps = wordCount / Math.max(0.5, dur);
+          const paceLabel = wps > 3.1 ? "rápido" : wps < 1.5 ? "pausado" : "moderado";
+          const baseAcoustic = acoustic ? acoustic.summaryText : "Análisis acústico no disponible.";
+          lastAcousticSummary = `Ritmo aproximado: ${paceLabel} (${wordCount} palabras); ${baseAcoustic}`;
+          promptInput.value = review.text;
+          autoResizeTextarea();
+        } else {
+          lastAcousticSummary = acoustic ? acoustic.summaryText : null;
+          uncertaintyNote = "El motor de reconocimiento no devolvió texto automático (puede ser falta de red o permiso). Tu audio quedó guardado en caché: puedes escucharlo y escribir o completar lo que dijiste sin volver a grabar.";
+        }
+
+        voiceStatusText.textContent = "Transcripción repasada — lista para revisar antes de enviar:";
+        voiceAnalysisChip.style.display = "block";
+        voiceAnalysisChip.textContent = (lastAcousticSummary || "Audio grabado listo.") + (uncertaintyNote ? " · " + uncertaintyNote : "");
+        voiceReviewActions.style.display = "flex";
+      }
+
+      /* ------------------ EVENTOS UI ------------------ */
+      function autoResizeTextarea() {
+        promptInput.style.height = "auto";
+        promptInput.style.height = Math.min(promptInput.scrollHeight, 130) + "px";
+      }
+
+      function closeSidebarMobile() {
+        sidebarEl.classList.remove("open");
+        sidebarBackdrop.classList.remove("open");
+      }
+
+      $("menu-btn").addEventListener("click", () => {
+        sidebarEl.classList.add("open");
+        sidebarBackdrop.classList.add("open");
+      });
+      sidebarBackdrop.addEventListener("click", closeSidebarMobile);
+
+      $("new-chat-btn").addEventListener("click", startNewConversation);
+      searchInput.addEventListener("input", renderSidebar);
+
+      promptInput.addEventListener("input", autoResizeTextarea);
+      promptInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          composerForm.requestSubmit();
+        }
+      });
+
+      composerForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (voicePanel.classList.contains("open")) {
+          closeVoicePanel();
+        }
+        sendMessageToBackend(promptInput.value, false);
+      });
+
+      stopGenBtn.addEventListener("click", () => {
+        if (activeAbortController) activeAbortController.abort();
+      });
+
+      micBtn.addEventListener("click", startVoiceRecording);
+      voiceStopBtn.addEventListener("click", stopVoiceRecording);
+
+      $("voice-play-rec-btn").addEventListener("click", async () => {
+        if (recordedAudioUrl) {
+          const audio = new Audio(recordedAudioUrl);
+          audio.play().catch(() => {});
+          return;
+        }
+        if (lastSavedAudioKey && "caches" in window) {
+          const cache = await caches.open(AUDIO_ARCHIVE_CACHE);
+          const resp = await cache.match(lastSavedAudioKey);
+          if (resp) {
+            const b = await resp.blob();
+            const u = URL.createObjectURL(b);
+            const audio = new Audio(u);
+            audio.onended = () => URL.revokeObjectURL(u);
+            audio.play().catch(() => {});
+          }
+        }
+      });
+
+      $("voice-repass-btn").addEventListener("click", () => {
+        const rev = runMultiPassTranscriptReview(speechRecPass1, speechRecPass2, speechRecPass3);
+        if (rev.text) {
+          promptInput.value = rev.text;
+          autoResizeTextarea();
+        }
+        voiceAnalysisChip.textContent =
+          `Repaso completado (${Math.max(1, rev.passesCount)} pasada(s)). ` +
+          (lastAcousticSummary || "Audio conservado localmente.") +
+          " · Verifica que no falte ninguna palabra antes de enviar.";
+      });
+
+      $("voice-accept-btn").addEventListener("click", () => {
+        const text = promptInput.value.trim();
+        if (!text) {
+          alert("Escribe o corrige el texto antes de enviarlo.");
+          return;
+        }
+        voicePanel.classList.remove("open");
+        cleanupRecordingBuffers();
+        sendMessageToBackend(text, false);
+      });
+
+      $("voice-retry-btn").addEventListener("click", () => {
+        closeVoicePanel();
+        startVoiceRecording();
+      });
+
+      $("voice-cancel-btn").addEventListener("click", closeVoicePanel);
+
+      /* ------------------ AJUSTES ------------------ */
+      $("open-settings-btn").addEventListener("click", async () => {
+        closeSidebarMobile();
+        populateVoices();
+        updateFolderLabels();
+        $("pref-auto-speak").checked = Boolean(prefs.autoSpeak);
+        $("pref-tts-rate").value = prefs.ttsRate;
+        $("tts-rate-val").textContent = Number(prefs.ttsRate).toFixed(2) + "x";
+        $("pref-tts-vol").value = prefs.ttsVolume;
+        $("tts-vol-val").textContent = Math.round(Number(prefs.ttsVolume) * 100) + "%";
+        $("pref-acoustic").checked = Boolean(prefs.acousticAnalysis);
+        $("pref-rec-limit").value = prefs.recLimitSec;
+        $("rec-limit-val").textContent = prefs.recLimitSec + "s";
+        $("voice-model-url-input").value = prefs.voiceModelUrl || "";
+        $("pref-global-mem").checked = Boolean(prefs.globalMemory);
+
+        if (navigator.storage && navigator.storage.estimate) {
+          try {
+            const est = await navigator.storage.estimate();
+            const usedMB = ((est.usage || 0) / (1024 * 1024)).toFixed(2);
+            const quotaMB = ((est.quota || 0) / (1024 * 1024)).toFixed(0);
+            $("storage-quota-box").textContent = `Almacenamiento local usado: ${usedMB} MB de ~${quotaMB} MB disponibles · ${conversations.length} conversaciones guardadas.`;
+          } catch (e) {
+            $("storage-quota-box").textContent = `${conversations.length} conversaciones guardadas localmente.`;
+          }
+        } else {
+          $("storage-quota-box").textContent = `${conversations.length} conversaciones guardadas localmente.`;
+        }
+
+        settingsModal.classList.add("open");
+      });
+
+      $("close-settings-btn").addEventListener("click", () => settingsModal.classList.remove("open"));
+      settingsModal.addEventListener("click", (e) => {
+        if (e.target === settingsModal) settingsModal.classList.remove("open");
+      });
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          $(btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      $("pref-theme").addEventListener("change", (e) => {
+        prefs.theme = e.target.value;
+        savePrefs();
+        applyAppearance();
+      });
+
+      document.querySelectorAll("#accent-swatches .swatch").forEach((s) => {
+        s.addEventListener("click", () => {
+          prefs.accent = s.dataset.color;
+          savePrefs();
+          applyAppearance();
+        });
+      });
+
+      $("pref-font").addEventListener("change", (e) => {
+        prefs.font = e.target.value;
+        savePrefs();
+        applyAppearance();
+      });
+
+      $("pref-font-size").addEventListener("input", (e) => {
+        prefs.fontSize = Number(e.target.value);
+        savePrefs();
+        applyAppearance();
+      });
+
+      $("pref-lang").addEventListener("change", (e) => {
+        prefs.lang = e.target.value;
+        savePrefs();
+        applyLanguage();
+      });
+
+      $("pref-auto-lang").addEventListener("change", (e) => {
+        prefs.autoReplyLang = e.target.checked;
+        savePrefs();
+      });
+
+      $("pref-auto-speak").addEventListener("change", (e) => {
+        prefs.autoSpeak = e.target.checked;
+        savePrefs();
+        if (!prefs.autoSpeak) stopSpeaking();
+      });
+
+      $("pref-tts-voice").addEventListener("change", (e) => {
+        prefs.ttsVoiceURI = e.target.value;
+        savePrefs();
+      });
+
+      $("refresh-voices-btn").addEventListener("click", () => {
+        populateVoices();
+        const count = "speechSynthesis" in window ? window.speechSynthesis.getVoices().length : 0;
+        $("voice-cap-result").textContent = `Lista de voces actualizada (${count} voz/voces detectadas en el dispositivo).`;
+      });
+
+      $("test-voice-btn").addEventListener("click", () => {
+        speakText("Hola, soy Omnexa. Esta es una prueba de lectura en voz alta.");
+      });
+
+      $("pref-tts-rate").addEventListener("input", (e) => {
+        prefs.ttsRate = Number(e.target.value);
+        $("tts-rate-val").textContent = prefs.ttsRate.toFixed(2) + "x";
+        savePrefs();
+      });
+
+      $("pref-tts-vol").addEventListener("input", (e) => {
+        prefs.ttsVolume = Number(e.target.value);
+        $("tts-vol-val").textContent = Math.round(prefs.ttsVolume * 100) + "%";
+        savePrefs();
+      });
+
+      $("pref-acoustic").addEventListener("change", (e) => {
+        prefs.acousticAnalysis = e.target.checked;
+        savePrefs();
+      });
+
+      $("pref-rec-limit").addEventListener("input", (e) => {
+        prefs.recLimitSec = Number(e.target.value);
+        $("rec-limit-val").textContent = prefs.recLimitSec + "s";
+        savePrefs();
+      });
+
+      $("download-voice-model-btn").addEventListener("click", () => {
+        downloadVoiceModelToCache($("voice-model-url-input").value);
+      });
+
+      $("check-voice-cap-btn").addEventListener("click", async () => {
+        const hasMic = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+        const hasRec = Boolean(window.MediaRecorder);
+        const hasSTT = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+        const hasTTS = Boolean("speechSynthesis" in window);
+        const hasWasm = Boolean(typeof WebAssembly === "object");
+        let audioSavedCount = 0;
+        let modelCachedCount = 0;
+        if ("caches" in window) {
+          const aCache = await caches.open(AUDIO_ARCHIVE_CACHE);
+          audioSavedCount = (await aCache.keys()).length;
+          const mCache = await caches.open(VOICE_CACHE_NAME);
+          modelCachedCount = (await mCache.keys()).length;
+        }
+        $("voice-cap-result").textContent =
+          `Micrófono: ${hasMic ? "Sí" : "No"} · Grabadora: ${hasRec ? "Sí" : "No"} · Transcripción: ${hasSTT ? "Sí" : "No"} · Voz TTS: ${hasTTS ? "Sí" : "No"} · WebAssembly: ${hasWasm ? "Sí" : "No"} · Audios guardados: ${audioSavedCount} · Modelos en caché: ${modelCachedCount}`;
+      });
+
+      $("clear-voice-cache-btn").addEventListener("click", async () => {
+        if ("caches" in window) {
+          await caches.delete(VOICE_CACHE_NAME);
+          await caches.delete(AUDIO_ARCHIVE_CACHE);
+        }
+        $("voice-dl-progress").style.width = "0%";
+        $("voice-cap-result").textContent = "Caché de voz y archivo de audios limpiados.";
+      });
+
+      $("pref-global-mem").addEventListener("change", (e) => {
+        prefs.globalMemory = e.target.checked;
+        savePrefs();
+      });
+
+      $("settings-pick-folder-btn").addEventListener("click", pickBackupFolder);
+
+      $("export-json-btn").addEventListener("click", () => {
+        const backup = {
+          app: "OMNEXA",
+          exportedAt: new Date().toISOString(),
+          preferences: prefs,
+          conversations
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `omnexa_backup_${Date.now()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      $("import-json-btn").addEventListener("click", () => $("import-file-input").click());
+
+      $("import-file-input").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        if (file.size > 15 * 1024 * 1024) {
+          alert("El archivo supera el límite máximo permitido de 15 MB.");
+          return;
+        }
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (!parsed || !Array.isArray(parsed.conversations)) {
+            throw new Error("Formato de respaldo inválido.");
+          }
+          for (const c of parsed.conversations) {
+            if (c && typeof c.id === "string" && Array.isArray(c.messages)) {
+              const sanitized = {
+                id: c.id,
+                title: String(c.title || "Conversación importada").slice(0, 80),
+                createdAt: Number(c.createdAt) || Date.now(),
+                updatedAt: Number(c.updatedAt) || Date.now(),
+                summary: typeof c.summary === "string" ? c.summary.slice(0, 1500) : "",
+                messages: c.messages
+                  .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+                  .map((m) => ({ role: m.role, content: m.content, ts: Number(m.ts) || Date.now() }))
+              };
+              await saveConversationDB(sanitized);
+            }
+          }
+          conversations = await getAllConversationsDB();
+          if (conversations.length > 0) currentChatId = conversations[0].id;
+          renderSidebar();
+          renderMessages();
+          alert("Respaldo importado correctamente.");
+        } catch (err) {
+          alert("No se pudo importar el archivo: " + err.message);
+        }
+      });
+
+      $("rebuild-summary-btn").addEventListener("click", async () => {
+        const conv = getCurrentConversation();
+        if (!conv) return;
+        conv.summary = buildConversationSummary(conv);
+        await saveConversationDB(conv);
+        alert(conv.summary ? "Resumen actualizado correctamente." : "La conversación aún es corta y no requiere resumen compacto.");
+      });
+
+      $("wipe-all-btn").addEventListener("click", async () => {
+        const ok = confirm("¿Seguro que deseas borrar TODAS las conversaciones y datos locales de OMNEXA? Esta acción no se puede deshacer.");
+        if (!ok) return;
+        await clearAllConversationsDB();
+        conversations = [];
+        await startNewConversation();
+        settingsModal.classList.remove("open");
+      });
+
+      $("check-conn-btn").addEventListener("click", checkBackendHealth);
+
+      /* ------------------ ONBOARDING ------------------ */
+      function showOnboardingStep(step) {
+        [1, 2, 3].forEach((n) => {
+          $("dot-" + n).classList.toggle("active", n <= step);
+          const el = $("onb-step-" + n);
+          el.style.display = n === step ? "flex" : "none";
+          el.classList.toggle("hidden", n !== step);
+        });
+      }
+
+      $("onb-start-btn").addEventListener("click", () => showOnboardingStep(2));
+
+      document.querySelectorAll(".lang-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".lang-card").forEach((c) => c.classList.remove("selected"));
+          card.classList.add("selected");
+          prefs.lang = card.dataset.lang;
+          savePrefs();
+          applyLanguage();
+        });
+      });
+
+      $("onb-back-2").addEventListener("click", () => showOnboardingStep(1));
+      $("onb-next-2").addEventListener("click", () => {
+        updateFolderLabels();
+        showOnboardingStep(3);
+      });
+      $("onb-pick-folder-btn").addEventListener("click", pickBackupFolder);
+      $("onb-back-3").addEventListener("click", () => showOnboardingStep(2));
+      $("onb-finish-btn").addEventListener("click", () => {
+        prefs.onboarded = true;
+        savePrefs();
+        onboardingEl.classList.add("hidden");
+      });
+
+      /* ------------------ ARRANQUE ------------------ */
+      async function init() {
+        initOmnexaPhotos();
+
+        setTimeout(() => {
+          if (introSplashEl) introSplashEl.classList.add("hidden");
+        }, 5050);
+
+        loadPrefs();
+        applyAppearance();
+        applyLanguage();
+        updateFolderLabels();
+
+        if ("speechSynthesis" in window) {
+          populateVoices();
+          window.speechSynthesis.onvoiceschanged = populateVoices;
+        }
+
+        try {
+          await openDatabase();
+        } catch (e) {}
+
+        conversations = await getAllConversationsDB();
+        if (conversations.length === 0) {
+          const first = createNewConversationObject();
+          conversations = [first];
+          currentChatId = first.id;
+          await saveConversationDB(first);
+        } else {
+          currentChatId = conversations[0].id;
+        }
+
+        renderSidebar();
+        renderMessages();
+
+        if (!prefs.onboarded) {
+          onboardingEl.classList.remove("hidden");
+          showOnboardingStep(1);
+        }
+
+        checkBackendHealth();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
